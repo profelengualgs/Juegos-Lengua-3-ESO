@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rosco y ruleta</title>
+<meta name="claude:search" content="Dos juegos para practicar Lengua de 3.º de ESO y vocabulario en español jugando solo: un rosco de letras del abecedario en el que hay que adivinar una palabra por cada letra contra el reloj, y una ruleta de retos con preguntas, clasificar, señalar en la oración, relacionar, ordenar, completar y vocabulario. Guarda récords y puede centrarse en el tema del mes. Juego de palabras tipo concurso de televisión y ruleta de la suerte.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#0a6e8a,#06222c);--deep:light-dark(#085a72,#03161d);--card:light-dark(#ffffff,#0f3340);--ink:light-dark(#0e2a33,#e9f6fa);--soft:light-dark(#e7f4f8,#174656);--line:light-dark(#cfe5ec,#23596b);--acc:#ffd23f;--ok:light-dark(#0c7a55,#4fd6a0);--okbg:light-dark(#e3f6ee,#123a33);--ko:light-dark(#c8342a,#ff8a80);--kobg:light-dark(#fde8e6,#3d1a24);--mute:light-dark(#4f6770,#a9c6cf)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:#fff;font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+button,input{font:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:10px 18px;font-weight:800}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+input{font-size:16px;min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.prim{background:var(--acc);color:#0e2a33}
+.sec{background:var(--soft);color:var(--ink)}
+.ghost{background:rgba(255,255,255,.16);color:#fff}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;padding:14px max(3vw,16px);background:var(--deep)}
+.top h1{font-size:clamp(26px,4vw,36px)}
+.stats{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.stat{text-align:center;line-height:1.1}
+.stat b{display:block;font:800 clamp(22px,3vw,30px)/1 "Baloo 2",sans-serif;color:var(--acc)}
+.stat span{font-size:13px;font-weight:700;color:#d9f1f7}
+.wrap{max-width:1000px;margin:0 auto;padding:clamp(18px,3vw,36px) max(3vw,16px) 48px}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.game{background:var(--card);color:var(--ink);text-align:left;padding:20px;border-radius:24px;display:grid;gap:8px;box-shadow:0 10px 0 rgba(0,0,0,.18)}
+.game svg{width:min(100%,260px);margin:0 auto;display:block}
+.game b{font:800 32px/1 "Baloo 2",sans-serif}
+.game span{color:var(--mute);font-weight:600}
+.game em{font-style:normal;font-weight:800;color:var(--bg)}
+.intro h2{font-size:clamp(36px,6vw,54px)}
+.intro p{color:#e3f4f8;max-width:60ch;margin:.4em 0 22px}
+.panel{background:var(--card);color:var(--ink);border-radius:22px;padding:clamp(18px,3vw,32px);box-shadow:0 10px 0 rgba(0,0,0,.18)}
+/* rosco */
+.rosco{position:relative;width:min(100%,560px);aspect-ratio:1;margin:0 auto}
+.rosco .l{position:absolute;width:9.4%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font:800 clamp(15px,2.6vw,22px)/1 "Baloo 2",sans-serif;background:#1a8fb0;color:#fff;border:3px solid #fff;transform:translate(-50%,-50%)}
+.rosco .l.ok{background:#16a36b}.rosco .l.ko{background:#e0483d}.rosco .l.cur{background:var(--acc);color:#0e2a33;transform:translate(-50%,-50%) scale(1.25);z-index:2}
+.rosco .mid{position:absolute;inset:15%;border-radius:50%;background:var(--card);color:var(--ink);display:grid;place-items:center;text-align:center;padding:9%}
+.rosco .mid .ty{font-weight:800;color:var(--bg);font-size:clamp(14px,2.2vw,18px)}
+.rosco .mid .df{font:700 clamp(15px,2.4vw,21px)/1.25 "Baloo 2",sans-serif;margin:6px 0}
+.rbar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+.rbar input{flex:1 1 220px;max-width:360px}
+.score{display:flex;justify-content:center;gap:22px;margin-top:12px;font-weight:800;font-size:18px}
+.score i{font-style:normal;display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.flash{text-align:center;font-weight:800;min-height:28px;margin-top:8px}
+.tlist{display:grid;gap:6px;margin-top:14px}
+.tlist div{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:8px;padding:6px 10px;border-radius:10px;background:var(--soft)}
+.tlist div.ok b{color:var(--ok)}.tlist div.ko b{color:var(--ko)}
+/* ruleta */
+.stage{display:grid;justify-items:center;gap:16px;text-align:center}
+.wheelbox{position:relative;width:min(100%,460px,56vh);aspect-ratio:1}
+.wheel{width:100%;height:100%;border-radius:50%;pointer-events:none;transition:transform 4.2s cubic-bezier(.15,.7,.12,1)}
+.wheel svg{width:100%;height:100%;display:block}
+.pin{position:absolute;left:50%;top:-6px;transform:translateX(-50%);width:44px;filter:drop-shadow(0 4px 2px rgba(0,0,0,.3))}
+.spin{font-size:22px;padding:14px 40px;min-height:56px}
+.seg{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.seg button{background:rgba(255,255,255,.14);color:#fff}
+.seg button.on{background:#fff;color:#0e2a33}
+.tag{display:inline-block;border-radius:99px;padding:4px 14px;font-weight:800;color:#fff;margin:0 6px 6px 0;font-size:15px}
+.qq{font:700 clamp(22px,3vw,30px)/1.2 "Baloo 2",sans-serif;margin:10px 0 18px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
+.opt{text-align:left;background:var(--soft);color:var(--ink);font-size:18px;padding:12px 16px;border:3px solid transparent}
+.opt:hover:not(:disabled){border-color:var(--bg)}
+.ok{border-color:var(--ok)!important;background:var(--okbg)!important;color:var(--ok)!important;opacity:1!important}
+.ko{border-color:var(--ko)!important;background:var(--kobg)!important;color:var(--ko)!important;opacity:1!important}
+.rows{display:grid;gap:10px}
+.row{border:2px solid var(--line);border-radius:14px;padding:10px 12px}
+.row>div:first-child{font-weight:800;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:40px;padding:6px 12px;font-size:15px;background:var(--soft);color:var(--ink);border:2px solid transparent}
+.chip.on{background:var(--bg);color:#fff}
+.toks{display:flex;flex-wrap:wrap;gap:6px;font-size:20px}
+.tok{background:var(--soft);color:var(--ink);padding:8px 12px;border:3px solid transparent}
+.tok.in{background:var(--acc);color:#0e2a33}
+.ord{display:flex;flex-wrap:wrap;gap:8px;min-height:56px;border:2px dashed var(--line);border-radius:14px;padding:8px;margin-bottom:10px}
+.ord button{background:var(--bg);color:#fff}
+.ord button i{font-style:normal;background:var(--acc);color:#0e2a33;border-radius:50%;width:24px;height:24px;display:inline-grid;place-items:center;margin-right:6px;font-size:14px}
+.pool{display:flex;flex-wrap:wrap;gap:8px}
+.pool button{background:var(--soft);color:var(--ink)}
+.fill{display:flex;gap:10px;flex-wrap:wrap}
+.fill input{flex:1 1 220px}
+.hint{background:#fff6d6;color:#5a4300;border-radius:14px;padding:12px 16px;margin-top:12px;display:none}
+.hint.show{display:block}
+.fb{margin-top:16px;border-radius:14px;padding:14px 16px;display:none}
+.fb.show{display:block}
+.fb.good{background:var(--okbg);border:2px solid var(--ok)}
+.fb.bad{background:var(--kobg);border:2px solid var(--ko)}
+.fb .h{display:block;font:800 21px/1.2 "Baloo 2",sans-serif;margin-bottom:4px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.note{color:var(--mute);font-size:14px}
+.res{font:800 clamp(56px,10vw,96px)/1 "Baloo 2",sans-serif;color:var(--bg)}
+.left{text-align:left;width:100%}
+@media (prefers-reduced-motion:reduce){.wheel{transition:none}}
+</style>
+</head>
+<body>
+<main id="app"><header class="top"><h1>Rosco y ruleta</h1></header></main>
+<script>
+{
+const TOP={
+cat:'Categorías gramaticales',sin:'Los sintagmas',suj:'Sujeto y predicado',com:'Los complementos del verbo',ora:'Clases de oración',
+met:'Métrica y figuras literarias',med:'La literatura medieval',pre:'El siglo XV y «La Celestina»',ren:'El Renacimiento',bar:'El Barroco'};
+const TC={cat:'#ff9f1c',sin:'#ff9f1c',suj:'#2ec4b6',com:'#2ec4b6',ora:'#2ec4b6',met:'#6a5cff',med:'#6a5cff',pre:'#6a5cff',ren:'#6a5cff',bar:'#6a5cff'};
+/* plan del curso: mes (0 = enero) → temas principales y tema de vocabulario */
+const PLAN={8:{t:['cat'],v:'El instituto'},9:{t:['sin','met'],v:'El otoño y la casa'},10:{t:['suj','med'],v:'Carácter y sentimientos'},11:{t:['com','med'],v:'La Navidad y el invierno'},
+0:{t:['com','pre'],v:'La salud y el deporte'},1:{t:['ora','ren'],v:'La ciudad y el transporte'},2:{t:['ora','ren'],v:'La tecnología y las redes'},3:{t:['bar','suj','com'],v:'Los viajes'},
+4:{t:['bar','met'],v:'La naturaleza'},5:{t:'all',v:'Las vacaciones'},6:{t:'all',v:'Las vacaciones'},7:{t:'all',v:'Las vacaciones'}};
+const ORDER=[8,9,10,11,0,1,2,3,4,5];
+const Q=[
+/* ===== Categorías gramaticales ===== */
+{y:'c',tp:'cat',q:'En «Aquellos chicos juegan al fútbol», ¿qué es «aquellos»?',o:['Determinante demostrativo','Pronombre personal','Adjetivo calificativo','Adverbio'],a:0,h:'Va delante de un sustantivo (chicos) y lo acompaña.',w:'Acompaña al sustantivo <i>chicos</i>: es un determinante demostrativo. Si fuera solo («Aquellos juegan»), sería pronombre.'},
+{y:'c',tp:'cat',q:'¿En qué tiempo está «cantaríamos»?',o:['Condicional simple','Futuro simple','Pretérito imperfecto','Presente de subjuntivo'],a:0,h:'Expresa algo posible: «Si pudiéramos, cantaríamos».',w:'La terminación <i>-ría-</i> es del condicional simple.'},
+{y:'s',tp:'cat',q:'Clasifica cada palabra según su categoría gramatical.',c:['Sustantivo','Adjetivo','Verbo','Adverbio','Preposición','Conjunción'],i:[['mesa',0],['amable',1],['escribir',2],['aquí',3],['hacia',4],['aunque',5],['felicidad',0],['despacio',3]],w:'Sustantivos: nombran. Adjetivos: dicen cómo es. Verbos: acciones. Adverbios: cómo, dónde, cuándo. Preposiciones: unen palabras (a, de, hacia…). Conjunciones: unen oraciones (y, pero, aunque…).'},
+{y:'s',tp:'cat',q:'¿En qué modo está cada forma verbal?',c:['Indicativo','Subjuntivo','Imperativo'],i:[['cantamos',0],['cantemos',1],['¡venid!',2],['hubiera llegado',1],['habíamos comido',0],['¡escribe tú!',2]],w:'Indicativo: hechos reales. Subjuntivo: deseos, dudas, posibilidades. Imperativo: órdenes.'},
+{y:'m',tp:'cat',q:'Relaciona cada forma verbal con su tiempo.',c:['Futuro simple','Pretérito perfecto simple','Pretérito imperfecto','Pretérito perfecto compuesto','Presente de subjuntivo','Condicional simple'],i:[['cantaré',0],['canté',1],['cantaba',2],['he cantado',3],['cante',4],['cantaría',5]],w:'Truco: <i>he cantado</i> es un pasado cercano al presente; <i>canté</i>, un pasado terminado.'},
+{y:'r',tp:'cat',q:'Ordena estas formas de la más pasada a la más futura.',i:['había comido','comí','como','comeré'],w:'Pluscuamperfecto, pretérito perfecto simple, presente y futuro.'},
+{y:'f',tp:'cat',q:'Escribe el plural de «el lápiz».',a:['los lapices','lapices'],w:'<b>los lápices</b>: la <i>z</i> cambia a <i>c</i> delante de <i>e</i>.'},
+{y:'f',tp:'cat',q:'Escribe «hacer» en pretérito perfecto simple, 1.ª persona del plural (nosotros).',a:['hicimos'],h:'Es irregular: yo hice, tú hiciste…',w:'<b>hicimos</b> (yo hice, tú hiciste, él hizo, nosotros hicimos).'},
+{y:'f',tp:'cat',q:'Escribe el gerundio de «leer».',a:['leyendo'],w:'<b>leyendo</b>: la <i>i</i> se convierte en <i>y</i> entre vocales.'},
+{y:'f',tp:'cat',q:'Escribe el participio de «escribir».',a:['escrito'],h:'Es irregular: no termina en -ido.',w:'<b>escrito</b>. Otros participios irregulares: hecho, dicho, visto, puesto, roto.'},
+{y:'c',tp:'cat',q:'En «Lo vi ayer», ¿qué es «lo»?',o:['Pronombre personal','Artículo','Adverbio'],a:0,h:'Sustituye a algo que ya conocemos (el coche, el chico…).',w:'Sustituye a un sustantivo: es pronombre personal. El artículo <i>el</i> acompaña al sustantivo («el chico»).'},
+{y:'c',tp:'cat',q:'En «Trabaja bastante», ¿qué es «bastante»?',o:['Adverbio','Adjetivo','Determinante'],a:0,h:'Dice cuánto trabaja: modifica al verbo.',w:'Modifica al verbo: es adverbio. En «bastante gente» sería determinante.'},
+{y:'c',tp:'cat',q:'¿Qué tipo de palabra es «desde»?',o:['Preposición','Conjunción','Adverbio'],a:0,w:'Es una preposición: a, ante, bajo, con, contra, de, <b>desde</b>, en, entre, hacia, hasta, para, por, según, sin, sobre, tras.'},
+{y:'c',tp:'cat',q:'En «Quiero ir, pero no puedo», ¿qué es «pero»?',o:['Conjunción','Preposición','Adverbio'],a:0,w:'Une dos oraciones y expresa oposición: es una conjunción.'},
+{y:'c',tp:'cat',q:'En «Mis padres viven en Madrid», ¿qué es «mis»?',o:['Determinante posesivo','Pronombre personal','Adjetivo calificativo'],a:0,w:'Acompaña al sustantivo <i>padres</i> e indica posesión: determinante posesivo.'},
+{y:'c',tp:'cat',q:'¿Cuál de estas palabras es una interjección?',o:['¡Ay!','aquí','muy'],a:0,w:'Las interjecciones expresan emociones o llaman la atención: ¡ay!, ¡uf!, ¡hola!, ¡ojo!'},
+/* ===== Los sintagmas ===== */
+{y:'p',tp:'sin',q:'Señala el núcleo del sintagma nominal.',s:'aquella casa blanca del pueblo',a:[1,1],h:'El núcleo es un sustantivo.',w:'El núcleo es <b>casa</b>. <i>Aquella</i> es determinante, <i>blanca</i> es adyacente y <i>del pueblo</i>, complemento del nombre.'},
+{y:'c',tp:'sin',q:'«Muy contento de su nota» es un sintagma…',o:['adjetival','nominal','adverbial','preposicional'],a:0,h:'¿Qué palabra es la más importante: «muy», «contento» o «nota»?',w:'El núcleo es el adjetivo <i>contento</i>: sintagma adjetival.'},
+{y:'c',tp:'sin',q:'«En el armario» es un sintagma…',o:['preposicional','nominal','adverbial'],a:0,w:'Empieza por una preposición (<i>en</i>) seguida de un sintagma nominal (el término): sintagma preposicional.'},
+{y:'c',tp:'sin',q:'«Bastante lejos de aquí» es un sintagma…',o:['adverbial','adjetival','verbal'],a:0,w:'El núcleo es el adverbio <i>lejos</i>: sintagma adverbial.'},
+{y:'c',tp:'sin',q:'¿Cuál es el núcleo de un sintagma verbal?',o:['El verbo','El sustantivo','El sujeto'],a:0,w:'El sintagma verbal es el predicado, y su núcleo es el verbo.'},
+{y:'c',tp:'sin',q:'En el sintagma «el libro de historia», ¿qué es «de historia»?',o:['Complemento del nombre','Adyacente adjetivo','Determinante','Núcleo'],a:0,w:'Es un sintagma preposicional que complementa al sustantivo <i>libro</i>: complemento del nombre.'},
+{y:'c',tp:'sin',q:'En «la casa blanca», ¿qué función tiene «blanca»?',o:['Adyacente','Núcleo','Determinante'],a:0,w:'Es un adjetivo que acompaña al núcleo <i>casa</i>: adyacente.'},
+{y:'p',tp:'sin',q:'Señala el núcleo del sintagma adjetival.',s:'muy orgullosa de su hermano',a:[1,1],h:'Busca el adjetivo.',w:'El núcleo es <b>orgullosa</b>. <i>Muy</i> es un cuantificador y <i>de su hermano</i>, complemento del adjetivo.'},
+{y:'p',tp:'sin',q:'Señala el término del sintagma preposicional.',s:'con mis amigos del barrio',a:[1,4],h:'El término es todo lo que va después de la preposición.',w:'La preposición es <i>con</i> y el término es <b>mis amigos del barrio</b>.'},
+{y:'s',tp:'sin',q:'¿Qué tipo de sintagma es cada uno?',c:['Nominal','Adjetival','Adverbial','Preposicional'],i:[['los perros del vecino',0],['bastante alto',1],['muy cerca',2],['sin dinero',3],['aquella tarde',0],['lleno de agua',1],['hacia el norte',3],['demasiado pronto',2]],w:'Mira el núcleo: sustantivo (nominal), adjetivo (adjetival), adverbio (adverbial). Si empieza por preposición, es preposicional.'},
+{y:'f',tp:'sin',q:'¿Qué tipo de sintagma empieza siempre por una preposición? Sintagma ___',a:['preposicional'],w:'El sintagma <b>preposicional</b>: preposición + término.'},
+{y:'r',tp:'sin',q:'Ordena las palabras para formar el sintagma nominal.',i:['el','perro','negro','de mi vecino'],w:'Determinante + núcleo + adyacente + complemento del nombre: <b>el perro negro de mi vecino</b>.'},
+/* ===== Sujeto y predicado ===== */
+{y:'c',tp:'suj',q:'«Mi hermana es médica.» ¿Qué tipo de predicado tiene?',o:['Nominal','Verbal'],a:0,h:'Fíjate en el verbo. ¿Es ser, estar o parecer?',w:'Con <i>ser</i>, <i>estar</i> o <i>parecer</i> y un atributo (<i>médica</i>), el predicado es nominal.'},
+{y:'c',tp:'suj',q:'«Llueve mucho en Galicia.» ¿Cuál es el sujeto?',o:['No tiene sujeto: es impersonal','«mucho»','«Galicia»','Sujeto omitido «él»'],a:0,h:'¿Quién llueve? Nadie.',w:'Los verbos de fenómenos de la naturaleza (llover, nevar) forman oraciones impersonales: no tienen sujeto.'},
+{y:'s',tp:'suj',q:'¿El predicado es nominal o verbal?',c:['Nominal','Verbal'],i:[['Ana está cansada.',0],['Ana come fruta.',1],['El examen parece fácil.',0],['Los niños corren.',1],['Mi padre es profesor.',0],['Ella está en casa.',1]],w:'¡Cuidado con «Ella está en casa»! <i>En casa</i> es un lugar (CC), no un atributo, así que el predicado es verbal.'},
+{y:'p',tp:'suj',q:'Señala el sujeto.',s:'Los alumnos de tercero preparan una obra de teatro.',a:[0,3],h:'Cambia el verbo a singular: ¿qué otra parte tiene que cambiar?',w:'<b>Los alumnos de tercero</b>: concuerda con el verbo (los alumnos preparan / el alumno prepara).'},
+{y:'p',tp:'suj',q:'Señala el sujeto. ¡Cuidado: no está al principio!',s:'Me encantan las novelas de misterio.',a:[2,5],h:'¿Qué cosa me encanta? Cambia «encantan» a singular.',w:'<b>las novelas de misterio</b>: concuerda con <i>encantan</i>. <i>Me</i> es el CI.'},
+{y:'r',tp:'suj',q:'Ordena los pasos para analizar una oración simple.',i:['Buscar el verbo','Buscar el sujeto (concordancia)','Decidir si el predicado es nominal o verbal','Buscar los complementos del verbo'],w:'Siempre empieza por el verbo: así encuentras el sujeto y luego los complementos.'},
+{y:'c',tp:'suj',q:'«Llegamos tarde al cine.» ¿Cuál es el sujeto?',o:['Sujeto omitido: nosotros','«tarde»','«al cine»','No tiene sujeto'],a:0,h:'¿Quién llegó? Mira la terminación del verbo.',w:'La terminación <i>-mos</i> indica <b>nosotros</b>: es un sujeto omitido (elíptico).'},
+{y:'c',tp:'suj',q:'El sujeto concuerda con el verbo en…',o:['número y persona','género y número','tiempo y modo'],a:0,w:'Concuerdan en <b>número y persona</b>: yo canto, nosotros cantamos.'},
+{y:'p',tp:'suj',q:'Señala el sujeto.',s:'Ayer por la tarde llegaron mis primos de Valencia.',a:[5,8],h:'¿Quiénes llegaron?',w:'<b>mis primos de Valencia</b>: concuerda con <i>llegaron</i>.'},
+{y:'p',tp:'suj',q:'Señala el sujeto.',s:'A mi hermano le duele la cabeza.',a:[5,6],h:'¿Qué le duele? Prueba: «le duelen las piernas».',w:'<b>la cabeza</b> es el sujeto (le duele la cabeza / le duelen las piernas). <i>A mi hermano</i> es el CI.'},
+{y:'c',tp:'suj',q:'«Hay muchas personas en la calle.» ¿Cuál es el sujeto?',o:['No tiene sujeto: es impersonal','«muchas personas»','«la calle»'],a:0,w:'<i>Haber</i> con este sentido es impersonal. <i>Muchas personas</i> es el CD; por eso no se dice «habían personas».'},
+{y:'f',tp:'suj',q:'Escribe el sujeto omitido de «¿Vendréis a la fiesta?».',a:['vosotros','vosotras','vosotros/as'],w:'<b>vosotros / vosotras</b>: la terminación <i>-éis</i> lo indica.'},
+{y:'c',tp:'suj',q:'¿Qué oración tiene predicado nominal?',o:['Luis parece cansado.','Luis come mucho.','Luis vive en Toledo.'],a:0,w:'<i>Parecer</i> + atributo (<i>cansado</i>): predicado nominal.'},
+{y:'p',tp:'suj',q:'Señala el predicado.',s:'El perro de mis vecinos ladra toda la noche.',a:[5,8],w:'El predicado es <b>ladra toda la noche</b>: el verbo y sus complementos.'},
+{y:'c',tp:'suj',q:'«Se venden pisos.» ¿Cuál es el sujeto?',o:['«pisos»','«se»','No tiene sujeto'],a:0,h:'Pasa la oración a singular.',w:'Es una pasiva refleja: <b>pisos</b> concuerda con el verbo (se vende piso / se venden pisos).'},
+/* ===== Complementos del verbo ===== */
+{y:'p',tp:'com',q:'Señala el complemento directo.',s:'Mi abuela me regaló un libro precioso.',a:[4,6],h:'Pregunta al verbo: ¿qué me regaló?',w:'<b>un libro precioso</b>: se sustituye por <i>lo</i> («Me lo regaló»).'},
+{y:'p',tp:'com',q:'Señala el complemento indirecto.',s:'Escribí una carta a mis primos.',a:[3,5],h:'¿A quién o para quién?',w:'<b>a mis primos</b>: se sustituye por <i>les</i> («Les escribí una carta»).'},
+{y:'p',tp:'com',q:'Señala el atributo.',s:'Esta película es muy divertida.',a:[3,4],h:'Busca lo que se dice del sujeto con el verbo «ser».',w:'<b>muy divertida</b> es el atributo: se sustituye por <i>lo</i> («Lo es»).'},
+{y:'p',tp:'com',q:'Señala el complemento circunstancial de tiempo.',s:'Mañana iremos al museo con la clase.',a:[0,0],h:'¿Cuándo?',w:'<b>Mañana</b> indica cuándo. <i>Al museo</i> es CC de lugar y <i>con la clase</i>, CC de compañía.'},
+{y:'c',tp:'com',q:'«El ladrón fue detenido por la policía.» ¿Qué es «por la policía»?',o:['Complemento agente','CC de lugar','Complemento directo','Sujeto'],a:0,h:'La oración está en pasiva. ¿Quién hace la acción?',w:'En la pasiva, quien hace la acción es el complemento agente (por + SN).'},
+{y:'m',tp:'com',q:'Relaciona cada complemento con el pronombre que lo sustituye.',c:['lo, la, los, las','le, les','allí, allá','lo (invariable)'],i:[['Complemento directo',0],['Complemento indirecto',1],['CC de lugar',2],['Atributo',3]],w:'El atributo se sustituye siempre por <i>lo</i>: «Las chicas son altas» → «Lo son».'},
+{y:'f',tp:'com',q:'«___ di el regalo a Marta.» ¿Qué pronombre repite el CI?',a:['le'],h:'Es el pronombre de CI en singular.',w:'<b>Le</b> di el regalo a Marta. En español es normal repetir el CI con <i>le</i>.'},
+{y:'f',tp:'com',q:'Pasa a pasiva: «La policía detuvo al ladrón» → «El ladrón ___ detenido por la policía».',a:['fue'],h:'La pasiva se forma con «ser» + participio.',w:'<b>fue</b>: verbo <i>ser</i> en el mismo tiempo que <i>detuvo</i>.'},
+{y:'c',tp:'com',q:'«Pienso en ti.» ¿Qué es «en ti»?',o:['Complemento de régimen','CC de lugar','Complemento directo'],a:0,h:'El verbo «pensar» necesita la preposición «en».',w:'El verbo exige la preposición <i>en</i>: es complemento de régimen («pienso en eso»).'},
+{y:'c',tp:'com',q:'«Los niños llegaron cansados.» ¿Qué es «cansados»?',o:['Complemento predicativo','Atributo','Complemento directo'],a:0,h:'«Llegar» no es ser, estar ni parecer.',w:'Es un adjetivo que concuerda con el sujeto, pero el verbo es predicativo: <b>complemento predicativo</b>.'},
+{y:'c',tp:'com',q:'«Di las gracias a la profesora.» ¿Qué es «a la profesora»?',o:['Complemento indirecto','Complemento directo','CC de compañía'],a:0,w:'Se sustituye por <i>le</i> («Le di las gracias»): complemento indirecto.'},
+{y:'c',tp:'com',q:'«Vi a tu hermana en el parque.» ¿Qué es «a tu hermana»?',o:['Complemento directo','Complemento indirecto','CC de compañía'],a:0,h:'Prueba con «la» o con «le».',w:'«<b>La</b> vi en el parque»: es CD. El CD de persona lleva la preposición <i>a</i>.'},
+{y:'c',tp:'com',q:'¿Cómo se sustituye el CD en «Leí las novelas»?',o:['Las leí.','Les leí.','Lo leí.'],a:0,w:'CD femenino plural → <b>las</b>.'},
+{y:'c',tp:'com',q:'«Hablamos de fútbol.» ¿Qué es «de fútbol»?',o:['Complemento de régimen','Complemento directo','Complemento del nombre'],a:0,w:'<i>Hablar de</i>: el verbo pide la preposición. Es complemento de régimen.'},
+{y:'s',tp:'com',q:'¿Qué tipo de complemento circunstancial es cada uno?',c:['Tiempo','Lugar','Modo','Compañía','Instrumento','Causa'],i:[['por la mañana',0],['en el parque',1],['con cuidado',2],['con mis amigos',3],['con un cuchillo',4],['por la lluvia',5]],w:'Pregunta: ¿cuándo?, ¿dónde?, ¿cómo?, ¿con quién?, ¿con qué?, ¿por qué?'},
+{y:'f',tp:'com',q:'Sustituye el CI: «Envié un correo a mis profesores» → «___ envié un correo».',a:['les'],w:'CI plural → <b>les</b>.'},
+/* ===== Clases de oración ===== */
+{y:'c',tp:'ora',q:'«Pedro se peina todas las mañanas.» La oración es…',o:['reflexiva','impersonal','pasiva','copulativa'],a:0,h:'¿A quién peina Pedro?',w:'El sujeto hace la acción sobre sí mismo (<i>se</i> = a sí mismo): reflexiva.'},
+{y:'s',tp:'ora',q:'¿Qué tipo de oración es cada una?',c:['Transitiva','Intransitiva','Copulativa','Impersonal'],i:[['Leo una novela.',0],['El bebé duerme.',1],['La casa es grande.',2],['Nieva en la sierra.',3],['Compramos pan.',0],['Mis amigos llegaron tarde.',1]],w:'Transitiva: tiene CD. Intransitiva: sin CD. Copulativa: ser, estar, parecer + atributo. Impersonal: sin sujeto.'},
+{y:'c',tp:'ora',q:'«Nos escribimos cartas todas las semanas.» La oración es…',o:['recíproca','reflexiva','impersonal'],a:0,w:'Varias personas hacen la acción unas a otras: recíproca.'},
+{y:'c',tp:'ora',q:'«Se vive bien aquí.» La oración es…',o:['impersonal','reflexiva','pasiva'],a:0,w:'Impersonal con <i>se</i>: no hay sujeto y el verbo va en singular.'},
+{y:'c',tp:'ora',q:'«La carta fue escrita por Ana.» La oración es…',o:['pasiva','activa','reflexiva'],a:0,w:'Ser + participio + complemento agente: pasiva.'},
+{y:'c',tp:'ora',q:'«¡Qué frío hace!» Según la actitud del hablante, es…',o:['exclamativa','interrogativa','desiderativa'],a:0,w:'Expresa una emoción con entonación exclamativa.'},
+{y:'c',tp:'ora',q:'«Ojalá apruebe el examen.» Según la actitud del hablante, es…',o:['desiderativa','dubitativa','imperativa'],a:0,w:'Expresa un deseo: desiderativa.'},
+{y:'c',tp:'ora',q:'«Quizás llueva mañana.» Según la actitud del hablante, es…',o:['dubitativa','enunciativa','exclamativa'],a:0,w:'Expresa duda: dubitativa.'},
+{y:'s',tp:'ora',q:'Clasifica según la actitud del hablante.',c:['Enunciativa','Interrogativa','Exclamativa','Exhortativa (orden)','Desiderativa','Dubitativa'],i:[['Hoy es lunes.',0],['¿Vienes al cine?',1],['¡Qué bonito!',2],['Cierra la puerta.',3],['Ojalá llueva.',4],['Tal vez venga.',5]],w:'Fíjate en la intención: informar, preguntar, expresar emoción, mandar, desear o dudar.'},
+{y:'f',tp:'ora',q:'Pasa a pasiva: «Cervantes escribió el Quijote» → «El Quijote fue ___ por Cervantes».',a:['escrito'],w:'<b>escrito</b>: participio del verbo <i>escribir</i>.'},
+{y:'c',tp:'ora',q:'¿Cuál de estas oraciones es transitiva?',o:['Ana lee el periódico.','Ana duerme mucho.','Ana es simpática.'],a:0,w:'Tiene CD (<i>el periódico</i>): transitiva.'},
+{y:'c',tp:'ora',q:'«Hace mucho calor.» La oración es…',o:['impersonal','copulativa','reflexiva'],a:0,w:'<i>Hacer</i> referido al tiempo atmosférico es impersonal: no tiene sujeto.'},
+{y:'c',tp:'ora',q:'«Mi hermano se lava las manos.» La oración es…',o:['reflexiva','recíproca','pasiva refleja'],a:0,w:'El sujeto realiza la acción sobre sí mismo: reflexiva.'},
+/* ===== Métrica y figuras ===== */
+{y:'f',tp:'met',q:'¿Cuántas sílabas tiene un verso endecasílabo?',a:['11','once'],h:'«Endeca-» significa «once».',w:'<b>Once</b>. Es el verso de Garcilaso y del soneto.'},
+{y:'m',tp:'met',q:'Relaciona cada figura literaria con su ejemplo.',c:['«Tus ojos son luceros»','«Blanca como la nieve»','«Te lo he dicho un millón de veces»','«El viento canta en los árboles»','«Es hielo abrasador, es fuego helado»'],i:[['Metáfora',0],['Comparación o símil',1],['Hipérbole',2],['Personificación',3],['Antítesis',4]],w:'Metáfora: identifica sin «como». Símil: compara con «como». Hipérbole: exagera. Personificación: cualidades humanas a cosas. Antítesis: opone ideas.'},
+{y:'p',tp:'met',q:'Señala la metáfora.',s:'Sus dientes son perlas blancas.',a:[3,4],w:'<b>perlas blancas</b>: identifica los dientes con perlas sin usar «como».'},
+{y:'c',tp:'met',q:'¿Cuántas sílabas métricas tiene «Verde que te quiero verde»?',o:['8','7','9'],a:0,w:'Ver-de-que-te-quie-ro-ver-de: <b>8</b>. Es un octosílabo, el verso del romance.'},
+{y:'c',tp:'met',q:'Si un verso termina en palabra aguda, se cuenta…',o:['una sílaba más','una sílaba menos','igual'],a:0,w:'Aguda: +1. Llana: igual. Esdrújula: −1.'},
+{y:'c',tp:'met',q:'¿Qué es la sinalefa?',o:['La unión de la vocal final de una palabra con la inicial de la siguiente','Una rima entre dos versos','Una repetición de palabras'],a:0,w:'Ejemplo: «que_es» se cuenta como una sola sílaba.'},
+{y:'c',tp:'met',q:'«Casa / masa» riman en…',o:['consonante','asonante','no riman'],a:0,w:'Coinciden vocales y consonantes desde la vocal tónica (-asa): rima consonante.'},
+{y:'c',tp:'met',q:'«Casa / mala» riman en…',o:['asonante','consonante','no riman'],a:0,w:'Solo coinciden las vocales (a-a): rima asonante.'},
+{y:'c',tp:'met',q:'Un soneto tiene…',o:['14 versos endecasílabos','8 versos octosílabos','4 versos de 14 sílabas'],a:0,w:'Dos cuartetos y dos tercetos: <b>14 versos de 11 sílabas</b>.'},
+{y:'c',tp:'met',q:'Los versos de arte menor tienen…',o:['8 sílabas o menos','9 sílabas o más','siempre 11 sílabas'],a:0,w:'Arte menor: hasta 8 sílabas. Arte mayor: 9 o más.'},
+{y:'c',tp:'met',q:'«Del salón en el ángulo oscuro» (en vez de «en el ángulo oscuro del salón») es un…',o:['hipérbaton','hipérbole','símil'],a:0,w:'Se altera el orden normal de las palabras: hipérbaton (Bécquer).'},
+{y:'c',tp:'met',q:'«Érase un hombre a una nariz pegado» (Quevedo) es sobre todo una…',o:['hipérbole','personificación','anáfora'],a:0,w:'Exagera el tamaño de la nariz: hipérbole.'},
+{y:'c',tp:'met',q:'Repetir una palabra al principio de varios versos se llama…',o:['anáfora','epíteto','hipérbaton'],a:0,w:'Anáfora: «Por ti… / por ti… / por ti…».'},
+{y:'c',tp:'met',q:'«La blanca nieve» (un adjetivo que dice una cualidad evidente) es un…',o:['epíteto','símil','hipérbaton'],a:0,w:'El epíteto destaca una cualidad que ya sabemos: la nieve es blanca.'},
+{y:'f',tp:'met',q:'¿Cuántos versos tiene un soneto?',a:['14','catorce'],w:'<b>Catorce</b>: dos cuartetos y dos tercetos.'},
+/* ===== Literatura medieval ===== */
+{y:'c',tp:'med',q:'El mester de clerecía…',o:['usaba la cuaderna vía (estrofas de 4 versos de 14 sílabas)','era poesía oral cantada por juglares en las plazas','solo escribía teatro'],a:0,h:'«Clérigo» = persona culta, que sabe escribir.',w:'Lo escribían autores cultos, como Gonzalo de Berceo, con una estrofa regular: la cuaderna vía.'},
+{y:'f',tp:'med',q:'¿Cómo se llama el héroe del «Cantar de mio Cid»? Escribe su nombre real.',a:['rodrigo diaz de vivar','rodrigo diaz','rodrigo'],h:'Empieza por «Rodrigo».',w:'<b>Rodrigo Díaz de Vivar</b>, un caballero castellano del siglo XI.'},
+{y:'c',tp:'med',q:'¿Qué son las jarchas?',o:['Breves poemas líricos en mozárabe al final de poemas árabes o hebreos','Cantares de gesta','Obras de teatro religioso'],a:0,w:'Son las primeras muestras de lírica en una lengua romance de la península.'},
+{y:'c',tp:'med',q:'El «Cantar de mio Cid» es un…',o:['cantar de gesta','libro de cuentos','poema de amor'],a:0,w:'Un cantar de gesta: un poema épico que cuenta las hazañas de un héroe.'},
+{y:'c',tp:'med',q:'¿Quién escribió «Milagros de Nuestra Señora»?',o:['Gonzalo de Berceo','El Arcipreste de Hita','Jorge Manrique'],a:0,w:'Berceo, el primer poeta castellano de nombre conocido (mester de clerecía).'},
+{y:'c',tp:'med',q:'¿Qué es «El conde Lucanor»?',o:['Una colección de cuentos con moraleja','Una novela de caballerías','Una obra de teatro'],a:0,w:'Don Juan Manuel reúne cuentos (exemplos) que terminan con una enseñanza.'},
+{y:'c',tp:'med',q:'En «El conde Lucanor», ¿quién aconseja al conde?',o:['Patronio','Sancho','Lázaro'],a:0,w:'El conde pide consejo a su criado <b>Patronio</b>, que le responde con un cuento.'},
+{y:'c',tp:'med',q:'¿De qué tratan las «Coplas por la muerte de su padre»?',o:['La muerte, lo poco que dura la vida y la fama','El amor cortés','Las aventuras de un caballero'],a:0,w:'Jorge Manrique reflexiona sobre la muerte y elogia a su padre.'},
+{y:'c',tp:'med',q:'Los romances son poemas de…',o:['versos octosílabos con rima asonante en los pares','versos de 14 sílabas en estrofas de cuatro','sonetos endecasílabos'],a:0,w:'Octosílabos, rima asonante en los versos pares y los impares libres.'},
+{y:'f',tp:'med',q:'¿Quién escribió el «Libro de buen amor»? El Arcipreste de ___',a:['hita'],w:'El <b>Arcipreste de Hita</b> (Juan Ruiz), en el siglo XIV.'},
+{y:'c',tp:'med',q:'¿Cómo se transmitía el mester de juglaría?',o:['De forma oral, de memoria','Solo por escrito','En los monasterios, en latín'],a:0,w:'Los juglares lo recitaban de memoria en plazas y castillos.'},
+{y:'c',tp:'med',q:'¿Por qué sale el Cid de Castilla al principio del Cantar?',o:['El rey Alfonso VI lo destierra','Quiere viajar por el mundo','Busca a su amada'],a:0,w:'El rey lo destierra; el Cid recupera su honra con sus victorias.'},
+/* ===== Siglo XV y La Celestina ===== */
+{y:'c',tp:'pre',q:'¿Quién escribió «La Celestina»?',o:['Fernando de Rojas','Jorge Manrique','Garcilaso de la Vega'],a:0,w:'<b>Fernando de Rojas</b>.'},
+{y:'c',tp:'pre',q:'¿Cuándo se publicó la primera versión de «La Celestina»?',o:['A finales del siglo XV (1499)','En el siglo XII','En el siglo XVII'],a:0,w:'En 1499, en el paso de la Edad Media al Renacimiento.'},
+{y:'c',tp:'pre',q:'¿Quiénes son los enamorados de «La Celestina»?',o:['Calisto y Melibea','Romeo y Julieta','Don Quijote y Dulcinea'],a:0,w:'<b>Calisto y Melibea</b>.'},
+{y:'c',tp:'pre',q:'¿Quién es Celestina?',o:['Una alcahueta que ayuda a Calisto a cambio de dinero','La madre de Melibea','Una criada de Calisto'],a:0,w:'Una vieja alcahueta: une a los enamorados a cambio de dinero.'},
+{y:'c',tp:'pre',q:'¿Cómo termina «La Celestina»?',o:['Mueren Celestina, los criados, Calisto y Melibea','Con una boda','Calisto se va de viaje'],a:0,w:'Final trágico: la codicia y la pasión llevan a la muerte.'},
+{y:'c',tp:'pre',q:'¿Cómo está escrita «La Celestina»?',o:['En diálogo','En verso con rima','Como una carta'],a:0,w:'Todo en diálogo, como el teatro, aunque es muy larga para representarla.'},
+{y:'c',tp:'pre',q:'¿Por qué matan a Celestina los criados Sempronio y Pármeno?',o:['Porque no quiere repartir con ellos la cadena de oro','Por celos','Por error'],a:0,w:'La codicia: Celestina no reparte el premio de Calisto.'},
+{y:'c',tp:'pre',q:'¿Qué estrofa usa Jorge Manrique en sus «Coplas»?',o:['La copla de pie quebrado','El soneto','La cuaderna vía'],a:0,w:'Combina versos de 8 sílabas con versos cortos de 4 (pie quebrado).'},
+{y:'c',tp:'pre',q:'El siglo XV es una época de transición entre…',o:['la Edad Media y el Renacimiento','el Renacimiento y el Barroco','la Antigüedad y la Edad Media'],a:0,w:'Por eso se llama Prerrenacimiento.'},
+{y:'f',tp:'pre',q:'¿Cómo se llama la enamorada de Calisto?',a:['melibea'],w:'<b>Melibea</b>.'},
+{y:'c',tp:'pre',q:'¿Qué tema NO es central en «La Celestina»?',o:['Los libros de caballerías','El amor','La codicia (el dinero)','La muerte'],a:0,w:'Los libros de caballerías son el tema del Quijote.'},
+/* ===== Renacimiento ===== */
+{y:'c',tp:'ren',q:'¿Quién escribió el «Lazarillo de Tormes»?',o:['Es anónimo','Miguel de Cervantes','Francisco de Quevedo','Garcilaso de la Vega'],a:0,h:'No sabemos quién es el autor.',w:'Se publicó en 1554 sin autor, quizá por sus críticas a la Iglesia y a la sociedad.'},
+{y:'c',tp:'ren',q:'¿Qué significa el tópico «carpe diem»?',o:['Aprovecha el momento','Alabanza de la vida en el campo','Lugar ideal en la naturaleza'],a:0,h:'Es latín: «diem» significa «día».',w:'«Aprovecha el día»: disfruta de la juventud porque el tiempo pasa.'},
+{y:'c',tp:'ren',q:'El Renacimiento corresponde en España al siglo…',o:['XVI','XIII','XVIII'],a:0,w:'El siglo <b>XVI</b>.'},
+{y:'c',tp:'ren',q:'¿Qué tópico describe un lugar natural ideal y agradable?',o:['Locus amoenus','Carpe diem','Beatus ille'],a:0,w:'<i>Locus amoenus</i>: prado verde, agua clara, sombra, pájaros.'},
+{y:'c',tp:'ren',q:'El tópico «beatus ille» alaba…',o:['la vida tranquila del campo','la juventud','la muerte'],a:0,w:'«Dichoso aquel» que vive lejos del ruido de la ciudad y la corte.'},
+{y:'c',tp:'ren',q:'¿Qué introdujo Garcilaso de la Vega en la poesía española?',o:['El soneto y el verso endecasílabo','Los romances','La cuaderna vía'],a:0,w:'Garcilaso trajo de Italia el soneto y el endecasílabo.'},
+{y:'c',tp:'ren',q:'¿Quiénes son los grandes autores de la poesía mística?',o:['Santa Teresa de Jesús y san Juan de la Cruz','Góngora y Quevedo','Berceo y Manrique'],a:0,w:'Santa Teresa y san Juan de la Cruz.'},
+{y:'c',tp:'ren',q:'¿De qué habla la poesía mística?',o:['De la unión del alma con Dios','De batallas de caballeros','De la vida en la ciudad'],a:0,w:'Expresa la experiencia de la unión del alma con Dios.'},
+{y:'c',tp:'ren',q:'¿Quién escribió la «Oda a la vida retirada»?',o:['Fray Luis de León','Calderón de la Barca','Don Juan Manuel'],a:0,w:'Fray Luis de León, con el tópico del <i>beatus ille</i>.'},
+{y:'c',tp:'ren',q:'¿A quién sirve Lázaro primero?',o:['A un ciego','A un escudero','A un clérigo'],a:0,w:'Primero al ciego, luego al clérigo y después al escudero, entre otros.'},
+{y:'c',tp:'ren',q:'¿Cómo está narrado el «Lazarillo»?',o:['En primera persona','En tercera persona','En diálogo'],a:0,w:'Lázaro cuenta su propia vida: es una autobiografía ficticia.'},
+{y:'c',tp:'ren',q:'¿Qué cuenta la novela picaresca?',o:['La vida de un pícaro que sirve a varios amos','Aventuras de caballeros','Amores de pastores'],a:0,w:'El pícaro es de origen humilde y sobrevive con engaños.'},
+{y:'f',tp:'ren',q:'¿Cómo se llama el protagonista del «Lazarillo de Tormes»?',a:['lazaro','lazaro de tormes'],w:'<b>Lázaro de Tormes</b>.'},
+{y:'c',tp:'ren',q:'¿Cómo termina el «Lazarillo»?',o:['Lázaro es pregonero en Toledo y está casado','Lázaro se hace rico','Lázaro vuelve con el ciego'],a:0,w:'Consigue un oficio humilde y cree que ha llegado a la «cumbre de toda buena fortuna».'},
+{y:'c',tp:'ren',q:'¿Cuál es el ideal de hombre del Renacimiento?',o:['El cortesano: soldado y poeta a la vez','El monje','El pícaro'],a:0,w:'Garcilaso es el ejemplo: soldado y poeta.'},
+/* ===== Barroco ===== */
+{y:'c',tp:'bar',q:'Góngora es el gran autor del…',o:['culteranismo','conceptismo','mester de juglaría'],a:0,h:'Su poesía es muy difícil, con muchos cultismos y metáforas.',w:'Góngora: culteranismo (forma muy elaborada). Quevedo: conceptismo (juegos de ideas).'},
+{y:'f',tp:'bar',q:'¿Cómo se llama el escudero de don Quijote?',a:['sancho panza','sancho'],w:'<b>Sancho Panza</b>: práctico, el contrario del idealista don Quijote.'},
+{y:'m',tp:'bar',q:'Relaciona cada autor con su obra.',c:['Don Quijote de la Mancha','La Celestina','Coplas por la muerte de su padre','El conde Lucanor','La vida es sueño','Libro de buen amor'],i:[['Miguel de Cervantes',0],['Fernando de Rojas',1],['Jorge Manrique',2],['Don Juan Manuel',3],['Calderón de la Barca',4],['Arcipreste de Hita',5]],w:'Repasa: Cervantes y Calderón (Barroco), Rojas (siglo XV), Manrique, don Juan Manuel y el Arcipreste (Edad Media).'},
+{y:'r',tp:'bar',q:'Ordena estas obras de la más antigua a la más moderna.',i:['Cantar de mio Cid','Libro de buen amor','La Celestina','Lazarillo de Tormes','Don Quijote de la Mancha'],w:'Hacia 1200, siglo XIV, 1499, 1554 y 1605–1615.'},
+{y:'r',tp:'bar',q:'Ordena las épocas literarias.',i:['Edad Media','Prerrenacimiento (siglo XV)','Renacimiento','Barroco'],w:'Siglos XII–XIV, siglo XV, siglo XVI y siglo XVII.'},
+{y:'s',tp:'bar',q:'¿A qué época pertenece cada autor u obra?',c:['Edad Media','Renacimiento','Barroco'],i:[['Cantar de mio Cid',0],['Gonzalo de Berceo',0],['Garcilaso de la Vega',1],['Lazarillo de Tormes',1],['Fray Luis de León',1],['Francisco de Quevedo',2],['Calderón de la Barca',2],['Luis de Góngora',2]],w:'Edad Media: siglos XII–XV. Renacimiento: XVI. Barroco: XVII.'},
+{y:'c',tp:'bar',q:'El Barroco corresponde al siglo…',o:['XVII','XV','XIX'],a:0,w:'El siglo <b>XVII</b>.'},
+{y:'c',tp:'bar',q:'¿Cómo es la actitud general del Barroco?',o:['Pesimista y desengañada','Optimista y alegre','Indiferente'],a:0,w:'Crisis económica y política: domina el desengaño.'},
+{y:'c',tp:'bar',q:'Quevedo es el gran autor del…',o:['conceptismo','culteranismo','mester de clerecía'],a:0,w:'Conceptismo: ingenio, juegos de palabras e ideas.'},
+{y:'c',tp:'bar',q:'¿Por qué se vuelve loco don Quijote?',o:['Por leer demasiados libros de caballerías','Por un golpe en la cabeza','Por perder a Dulcinea'],a:0,w:'«Del poco dormir y del mucho leer se le secó el celebro».'},
+{y:'c',tp:'bar',q:'En su aventura más famosa, don Quijote confunde…',o:['molinos de viento con gigantes','barcos con dragones','una cueva con un palacio'],a:0,w:'Los molinos de viento le parecen gigantes.'},
+{y:'c',tp:'bar',q:'¿De quién está enamorado don Quijote?',o:['De Dulcinea del Toboso','De Melibea','De Laura'],a:0,w:'<b>Dulcinea</b>, en realidad una campesina, Aldonza Lorenzo.'},
+{y:'c',tp:'bar',q:'¿Quién creó la «comedia nueva»?',o:['Lope de Vega','Cervantes','Garcilaso'],a:0,w:'Lope de Vega, en su «Arte nuevo de hacer comedias».'},
+{y:'c',tp:'bar',q:'¿Qué mezcla la comedia nueva?',o:['Lo trágico y lo cómico','Solo temas religiosos','Prosa y cinco actos'],a:0,w:'Mezcla lo trágico y lo cómico, en verso y en tres actos.'},
+{y:'c',tp:'bar',q:'¿Quién es el protagonista de «La vida es sueño»?',o:['Segismundo','Calisto','Lázaro'],a:0,w:'Segismundo, un príncipe encerrado en una torre.'},
+{y:'c',tp:'bar',q:'El gracioso es un personaje típico de…',o:['la comedia del Siglo de Oro','la poesía mística','los cantares de gesta'],a:0,w:'El criado cómico que acompaña al galán.'},
+{y:'f',tp:'bar',q:'¿Cómo se llama el caballo de don Quijote?',a:['rocinante'],w:'<b>Rocinante</b>.'},
+{y:'c',tp:'bar',q:'¿En qué años se publicaron las dos partes del «Quijote»?',o:['1605 y 1615','1499 y 1554','1700 y 1750'],a:0,w:'Primera parte en 1605 y segunda en 1615.'}
+];
+/* vocabulario: m = mes (-1 = general) */
+const V=[
+{m:-1,y:'f',q:'Objeto que usas para no mojarte cuando llueve.',a:['paraguas','el paraguas','un paraguas'],w:'<b>el paraguas</b> (para + aguas).'},
+{m:-1,y:'f',q:'Levantarse muy temprano por la mañana.',a:['madrugar'],w:'<b>madrugar</b>. «Mañana tengo que madrugar.»'},
+{m:-1,y:'f',q:'Tienda donde compras medicinas.',a:['farmacia','la farmacia','una farmacia'],w:'<b>la farmacia</b>.'},
+{m:-1,y:'f',q:'Lo que sientes cuando haces algo ridículo delante de otras personas.',a:['verguenza','la verguenza'],w:'<b>vergüenza</b>. «Me da vergüenza.» Recuerda la diéresis: ü.'},
+{m:-1,y:'f',q:'Persona que vive en tu mismo edificio o calle.',a:['vecino','vecina','el vecino','la vecina'],w:'<b>el vecino / la vecina</b>.'},
+{m:-1,y:'f',q:'Máquina que sube y baja personas en un edificio.',a:['ascensor','el ascensor'],w:'<b>el ascensor</b>.'},
+{m:-1,y:'f',q:'Lugar con muchos libros donde puedes estudiar en silencio.',a:['biblioteca','la biblioteca'],w:'<b>la biblioteca</b>. La <i>librería</i> es una tienda.'},
+{m:-1,y:'f',q:'Objeto de cristal en el que te miras.',a:['espejo','el espejo'],w:'<b>el espejo</b>.'},
+{m:-1,y:'c',q:'¿Cómo se dice «embarrassed» en español?',o:['avergonzado','embarazado','emocionado'],a:0,w:'<b>Avergonzado</b>. ¡Cuidado! «Embarazada» significa <i>pregnant</i>.'},
+{m:-1,y:'c',q:'¿Cómo se dice «actually»?',o:['en realidad','actualmente','actual'],a:0,w:'<b>En realidad</b>. «Actualmente» significa <i>currently</i>.'},
+{m:-1,y:'c',q:'¿Cómo se dice «library»?',o:['biblioteca','librería','libraría'],a:0,w:'<b>Biblioteca</b>. La librería es una tienda (<i>bookshop</i>).'},
+{m:-1,y:'c',q:'¿Cómo se dice «to realize» (notice)?',o:['darse cuenta','realizar','realizarse'],a:0,w:'<b>Darse cuenta</b>. «Realizar» significa hacer algo.'},
+{m:-1,y:'c',q:'¿Cómo se dice «carpet»?',o:['alfombra','carpeta','tapete'],a:0,w:'<b>Alfombra</b>. Una «carpeta» es una <i>folder</i>.'},
+{m:-1,y:'c',q:'¿Cómo se dice «to record» (a video)?',o:['grabar','recordar','registrar'],a:0,w:'<b>Grabar</b>. «Recordar» es <i>to remember</i>.'},
+{m:-1,y:'c',q:'¿Cómo se dice «sensible» (with good judgement)?',o:['sensato','sensible','sensitivo'],a:0,w:'<b>Sensato</b>. «Sensible» es <i>sensitive</i>.'},
+{m:-1,y:'f',q:'I am hungry → «Tengo mucha ___».',a:['hambre'],w:'<b>Tengo hambre</b>. También: tengo frío, sueño, sed.'},
+{m:-1,y:'f',q:'I miss you → «Te echo de ___».',a:['menos'],w:'<b>Te echo de menos</b>.'},
+{m:-1,y:'f',q:'You are right → «Tienes ___».',a:['razon'],w:'<b>Tienes razón</b> (no «estás correcto»).'},
+{m:-1,y:'f',q:'I am 15 years old → «___ 15 años».',a:['tengo'],w:'<b>Tengo 15 años</b>.'},
+{m:-1,y:'f',q:'I agree with you → «Estoy de ___ contigo».',a:['acuerdo'],w:'<b>Estoy de acuerdo</b> contigo.'},
+{m:-1,y:'f',q:'I had a great time → «Me lo he ___ genial».',a:['pasado'],w:'<b>Me lo he pasado genial</b>.'},
+{m:-1,y:'f',q:'I made a decision → «___ una decisión».',a:['tome'],w:'<b>Tomé una decisión</b> (no «hice una decisión»).'},
+{m:-1,y:'f',q:'We moved house → «Nos ___ de casa».',a:['mudamos'],w:'<b>Nos mudamos</b>. «Moverse» es cambiar de posición.'},
+{m:-1,y:'c',q:'Quería salir; ___, estaba lloviendo.',o:['sin embargo','por eso','además'],a:0,w:'<b>Sin embargo</b> expresa oposición.'},
+{m:-1,y:'c',q:'Estudié mucho; ___, aprobé con nota.',o:['por eso','sin embargo','en cambio'],a:0,w:'<b>Por eso</b> expresa consecuencia.'},
+{m:-1,y:'c',q:'Me gusta el fútbol; ___, juego al baloncesto.',o:['además','por lo tanto','en cambio'],a:0,w:'<b>Además</b> añade información.'},
+{m:-1,y:'c',q:'¿Cuál es el antónimo de «generoso»?',o:['tacaño','amable','simpático'],a:0,w:'<b>Tacaño</b>.'},
+{m:-1,y:'c',q:'«Estoy hecho polvo» significa…',o:['estoy muy cansado','estoy sucio','estoy enfadado'],a:0,w:'Coloquial: <b>estoy muy cansado</b>.'},
+{m:-1,y:'c',q:'«Me da igual» significa…',o:['no me importa','me gusta mucho','estoy de acuerdo'],a:0,w:'<b>No me importa</b>.'},
+{m:-1,y:'c',q:'«Tomar el pelo» a alguien significa…',o:['bromear o engañarle','cortarle el pelo','ayudarle'],a:0,w:'<b>Bromear o engañar</b>: «¿Me estás tomando el pelo?»'},
+/* septiembre: el instituto */
+{m:8,y:'f',q:'Libro de hojas en blanco donde escribes tus apuntes.',a:['cuaderno','el cuaderno','libreta'],w:'<b>el cuaderno</b> (o la libreta).'},
+{m:8,y:'f',q:'Lista con las horas de cada asignatura de la semana.',a:['horario','el horario'],w:'<b>el horario</b>.'},
+{m:8,y:'f',q:'Lugar del instituto donde se hacen experimentos.',a:['laboratorio','el laboratorio'],w:'<b>el laboratorio</b>.'},
+{m:8,y:'f',q:'Tareas que el profesor manda para hacer en casa.',a:['deberes','los deberes'],w:'<b>los deberes</b>.'},
+{m:8,y:'f',q:'Tiempo de descanso entre clases, normalmente en el patio.',a:['recreo','el recreo'],w:'<b>el recreo</b>.'},
+{m:8,y:'f',q:'La nota más alta en un examen (un 9 o un 10).',a:['sobresaliente','un sobresaliente'],w:'<b>sobresaliente</b>: insuficiente, suficiente, bien, notable, sobresaliente.'},
+/* octubre: otoño y casa */
+{m:9,y:'f',q:'Estación del año entre el verano y el invierno.',a:['otono','el otono'],w:'<b>el otoño</b>.'},
+{m:9,y:'f',q:'Mueble donde guardas la ropa.',a:['armario','el armario'],w:'<b>el armario</b>.'},
+{m:9,y:'f',q:'Aparato que lava la ropa.',a:['lavadora','la lavadora'],w:'<b>la lavadora</b>.'},
+{m:9,y:'f',q:'Fruto seco típico del otoño que se come asado.',a:['castana','castanas','la castana','las castanas'],w:'<b>la castaña</b>.'},
+{m:9,y:'f',q:'Parte de la casa donde se prepara la comida.',a:['cocina','la cocina'],w:'<b>la cocina</b>.'},
+/* noviembre: carácter y sentimientos */
+{m:10,y:'f',q:'Persona a la que le cuesta hablar con gente que no conoce.',a:['timido','timida','tímido/a'],w:'<b>tímido / tímida</b>.'},
+{m:10,y:'f',q:'Persona que siempre dice la verdad.',a:['sincero','sincera'],w:'<b>sincero / sincera</b>.'},
+{m:10,y:'f',q:'Lo que sientes antes de un examen muy importante: estás ___.',a:['nervioso','nerviosa'],w:'<b>nervioso / nerviosa</b>.'},
+{m:10,y:'f',q:'Persona que trabaja mucho y se esfuerza: es ___.',a:['trabajador','trabajadora'],w:'<b>trabajador / trabajadora</b>.'},
+{m:10,y:'c',q:'Una persona «cabezota» es…',o:['muy terca: no cambia de opinión','muy inteligente','muy alta'],a:0,w:'<b>Cabezota</b> = terca, testaruda.'},
+/* diciembre: Navidad e invierno */
+{m:11,y:'f',q:'Dulce típico de Navidad hecho con almendras y miel.',a:['turron','el turron'],w:'<b>el turrón</b>.'},
+{m:11,y:'f',q:'Noche del 24 de diciembre.',a:['nochebuena','la nochebuena'],w:'<b>Nochebuena</b>. El 31 es Nochevieja.'},
+{m:11,y:'f',q:'Fruta que se come con cada campanada en Nochevieja.',a:['uvas','uva','las uvas'],w:'<b>las uvas</b>: doce, una por campanada.'},
+{m:11,y:'f',q:'Agua helada que cae del cielo en copos blancos.',a:['nieve','la nieve'],w:'<b>la nieve</b>.'},
+{m:11,y:'f',q:'Los que traen regalos a los niños el 6 de enero: los Reyes ___.',a:['magos'],w:'<b>los Reyes Magos</b>.'},
+/* enero: salud y deporte */
+{m:0,y:'f',q:'Cuando la temperatura de tu cuerpo es muy alta, tienes ___.',a:['fiebre'],w:'<b>fiebre</b>.'},
+{m:0,y:'f',q:'Persona que entrena a un equipo.',a:['entrenador','entrenadora','el entrenador'],w:'<b>el entrenador / la entrenadora</b>.'},
+{m:0,y:'f',q:'Ejercicios suaves que haces antes de empezar el deporte.',a:['calentamiento','el calentamiento','calentar'],w:'<b>el calentamiento</b>.'},
+{m:0,y:'f',q:'Médico de los dientes.',a:['dentista','el dentista','la dentista'],w:'<b>el / la dentista</b>.'},
+{m:0,y:'c',q:'«Me duele la cabeza» significa…',o:['I have a headache','I hit my head','I am thinking'],a:0,w:'<b>Doler</b> funciona como <i>gustar</i>: me duele la cabeza, me duelen los pies.'},
+/* febrero: ciudad y transporte */
+{m:1,y:'f',q:'Tren que va por debajo de la ciudad.',a:['metro','el metro'],w:'<b>el metro</b>.'},
+{m:1,y:'f',q:'Lugar donde esperas el autobús.',a:['parada','la parada'],w:'<b>la parada</b>.'},
+{m:1,y:'f',q:'Edificio donde trabaja el alcalde de una ciudad.',a:['ayuntamiento','el ayuntamiento'],w:'<b>el ayuntamiento</b>.'},
+{m:1,y:'f',q:'Rayas blancas en la calle para cruzar: el paso de ___.',a:['cebra'],w:'<b>el paso de cebra</b>.'},
+{m:1,y:'c',q:'«Gira a la derecha y sigue todo ___.»',o:['recto','derecho a','directo'],a:0,w:'<b>Todo recto</b>: sin girar.'},
+/* marzo: tecnología y redes */
+{m:2,y:'f',q:'Palabra secreta para entrar en una cuenta.',a:['contrasena','la contrasena','clave'],w:'<b>la contraseña</b> (no «password»).'},
+{m:2,y:'f',q:'Pasar un archivo de internet a tu móvil u ordenador.',a:['descargar','bajar'],w:'<b>descargar</b>.'},
+{m:2,y:'f',q:'Aparatos para escuchar música en las orejas.',a:['auriculares','cascos','los auriculares'],w:'<b>los auriculares</b> (o cascos).'},
+{m:2,y:'f',q:'Persona que te sigue en una red social.',a:['seguidor','seguidora','seguidores'],w:'<b>el seguidor / la seguidora</b>.'},
+{m:2,y:'c',q:'¿Cómo se dice «link» en español?',o:['enlace','línea','lazo'],a:0,w:'<b>Enlace</b>.'},
+/* abril: viajes */
+{m:3,y:'f',q:'Documento que necesitas para viajar a otro país.',a:['pasaporte','el pasaporte'],w:'<b>el pasaporte</b>.'},
+{m:3,y:'f',q:'Bolsa grande con ruedas para llevar la ropa de viaje.',a:['maleta','la maleta'],w:'<b>la maleta</b>.'},
+{m:3,y:'f',q:'Papel o código que compras para viajar en tren o avión.',a:['billete','el billete'],w:'<b>el billete</b>.'},
+{m:3,y:'f',q:'Persona que visita un lugar por placer.',a:['turista','el turista','la turista'],w:'<b>el / la turista</b>.'},
+{m:3,y:'c',q:'«Hacer la maleta» significa…',o:['meter las cosas en la maleta','comprar una maleta','romper la maleta'],a:0,w:'<b>Preparar el equipaje</b>.'},
+/* mayo: naturaleza */
+{m:4,y:'f',q:'Lugar con muchos árboles.',a:['bosque','el bosque'],w:'<b>el bosque</b>.'},
+{m:4,y:'f',q:'Volver a usar materiales como el papel o el plástico.',a:['reciclar'],w:'<b>reciclar</b>.'},
+{m:4,y:'f',q:'Insecto que hace miel.',a:['abeja','la abeja'],w:'<b>la abeja</b>.'},
+{m:4,y:'f',q:'Cubo grande de la calle donde se tira la basura.',a:['contenedor','el contenedor'],w:'<b>el contenedor</b>.'},
+{m:4,y:'c',q:'«Contaminación» significa…',o:['suciedad en el aire, el agua o la tierra','muchas plantas','mucho calor'],a:0,w:'<b>Contaminación</b>: <i>pollution</i>.'},
+/* junio: vacaciones */
+{m:5,y:'f',q:'La estación más calurosa del año.',a:['verano','el verano'],w:'<b>el verano</b>.'},
+{m:5,y:'f',q:'Crema que te protege del sol: crema ___.',a:['solar'],w:'<b>la crema solar</b>.'},
+{m:5,y:'f',q:'Lugar donde duermes en tienda de campaña.',a:['camping','el camping','campamento'],w:'<b>el camping</b>.'},
+{m:5,y:'f',q:'Lugar con agua para nadar que no es el mar.',a:['piscina','la piscina'],w:'<b>la piscina</b>.'},
+{m:5,y:'c',q:'«Tomar el sol» significa…',o:['estar al sol para broncearse','mirar el sol','tener calor'],a:0,w:'<b>Tomar el sol</b>: <i>to sunbathe</i>.'}
+];
+/* temas para hablar: m = mes (-1 = general) */
+const H=[
+{m:-1,t:'Cuenta qué hiciste el fin de semana pasado.',k:['primero','después','me lo pasé bien','quedé con']},
+{m:-1,t:'Describe a tu mejor amigo o amiga.',k:['pelo','ojos','carácter','simpático/a']},
+{m:-1,t:'¿Qué harías si ganaras un millón de euros?',k:['compraría','viajaría','ayudaría','ahorraría']},
+{m:-1,t:'¿Cómo será tu vida dentro de diez años?',k:['trabajaré','viviré','tendré','supongo que']},
+{m:-1,t:'Explica cómo se prepara tu comida favorita.',k:['ingredientes','cortar','añadir','hervir']},
+{m:-1,t:'Cuenta una película o serie sin decir el título.',k:['protagonista','trata de','escena','al final']},
+{m:-1,t:'¿Qué es lo más difícil de aprender un idioma nuevo?',k:['pronunciación','vocabulario','me cuesta','practicar']},
+{m:8,t:'¿Cómo es tu nuevo curso? ¿Qué asignatura te gusta más?',k:['asignatura','me gusta porque','difícil','horario']},
+{m:8,t:'Describe a un profesor o profesora que te guste.',k:['explica','paciente','divertido/a','aprender']},
+{m:9,t:'Describe tu casa habitación por habitación.',k:['salón','cocina','dormitorio','al lado de']},
+{m:9,t:'¿Qué te gusta hacer en otoño?',k:['llover','hojas','pasear','castañas']},
+{m:10,t:'Describe tu carácter: tus virtudes y tus defectos.',k:['soy','a veces','me cuesta','sincero/a']},
+{m:10,t:'¿Qué echas de menos de tu país y qué te gusta de España?',k:['echo de menos','comida','en cambio','acostumbrarse']},
+{m:11,t:'Cuenta cómo se celebra la Navidad en tu familia.',k:['Nochebuena','regalos','cena','tradición']},
+{m:11,t:'Compara la Navidad en España con la de otro país que conozcas.',k:['en cambio','turrón','uvas','Reyes Magos']},
+{m:0,t:'¿Qué haces para estar sano?',k:['deporte','dormir','alimentación','debería']},
+{m:0,t:'Cuenta la última vez que estuviste enfermo.',k:['fiebre','médico','me dolía','pastillas']},
+{m:1,t:'Explica cómo ir desde tu casa hasta el instituto.',k:['gira','todo recto','parada','cruzar']},
+{m:1,t:'¿Qué mejorarías de tu ciudad?',k:['transporte','parques','debería haber','contaminación']},
+{m:2,t:'¿Las redes sociales son buenas o malas para los jóvenes?',k:['en mi opinión','seguidores','sin embargo','adicción']},
+{m:2,t:'Explica cómo usas el móvil en un día normal.',k:['aplicación','mensajes','horas','descargar']},
+{m:3,t:'Cuenta el mejor viaje que has hecho.',k:['viajé','maleta','visité','me encantó']},
+{m:3,t:'Si pudieras viajar a cualquier país, ¿adónde irías?',k:['iría','conocer','cultura','me gustaría']},
+{m:4,t:'¿Qué podemos hacer para cuidar el planeta?',k:['reciclar','contaminación','deberíamos','energía']},
+{m:4,t:'Describe un paisaje que te guste.',k:['montaña','río','tranquilo','a lo lejos']},
+{m:5,t:'¿Qué planes tienes para el verano?',k:['voy a','playa','descansar','amigos']},
+{m:5,t:'¿Qué has aprendido este curso?',k:['he aprendido','me ha costado','mejorar','el próximo curso']}
+];
+
+const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const ALL=Object.keys(TOP);
+const monthTopics=()=>{const p=PLAN[new Date().getMonth()];return p.t==='all'?ALL:p.t};
+/* ---------- ROSCO: dos definiciones por letra ---------- */
+const RO=[
+['A','e',[['Figura literaria que repite una palabra al principio de varios versos.',['anafora']],['Palabra que significa lo contrario de otra.',['antonimo']]]],
+['B','e',[['Época literaria del siglo XVII, la de Quevedo y Góngora.',['barroco']],['Prenda que llevas en el cuello cuando hace frío.',['bufanda']]]],
+['C','e',[['Apellido del autor del «Quijote».',['cervantes']],['Clase de palabra que une oraciones, como «y», «pero» o «aunque».',['conjuncion']]]],
+['D','e',[['Clase de palabra que acompaña al sustantivo, como «el», «este» o «mi».',['determinante']],['Nombre de la dama de la que está enamorado don Quijote.',['dulcinea']]]],
+['E','e',[['Verso de once sílabas.',['endecasilabo']],['Lo que es Sancho Panza para don Quijote.',['escudero']]]],
+['F','e',[['Tienda donde compras medicinas.',['farmacia']],['Temperatura del cuerpo muy alta cuando estás enfermo.',['fiebre']]]],
+['G','e',[['Personaje cómico de la comedia del Siglo de Oro.',['gracioso']],['Nombre del poeta del Renacimiento que trajo el soneto: ___ de la Vega.',['garcilaso']]]],
+['H','e',[['Figura literaria que exagera mucho la realidad.',['hiperbole']],['Palabra de significado más general que otra: «flor» lo es de «rosa».',['hiperonimo']]]],
+['I','e',[['Oración que no tiene sujeto, como «Llueve».',['impersonal']],['Modo verbal que se usa para dar órdenes.',['imperativo']]]],
+['J','e',[['Artista medieval que recitaba poemas de memoria en las plazas.',['juglar']],['Breve poema en mozárabe, la lírica más antigua de la península.',['jarcha']]]],
+['L','e',[['Nombre del protagonista de la primera novela picaresca.',['lazaro','lazarillo']],['Parte de la palabra que lleva el significado (la raíz).',['lexema']]]],
+['M','e',[['Figura que identifica una cosa con otra sin usar «como».',['metafora']],['Nombre de la enamorada de Calisto.',['melibea']]]],
+['N','e',[['Palabra más importante de un sintagma.',['nucleo']],['Noche del 24 de diciembre.',['nochebuena']]]],
+['Ñ','c',[['Estación del año en la que caen las hojas de los árboles.',['otono']],['Palabra secreta para entrar en una cuenta.',['contrasena']]]],
+['O','e',[['Unidad con sujeto y predicado.',['oracion']],['Verso de ocho sílabas, el del romance.',['octosilabo']]]],
+['P','e',[['Personaje humilde que sobrevive con engaños y sirve a varios amos.',['picaro']],['Clase de palabra como «a», «de», «con» o «sin».',['preposicion']]]],
+['Q','e',[['Apellido del gran poeta barroco del conceptismo.',['quevedo']],['Don ___, el caballero de la Mancha.',['quijote']]]],
+['R','e',[['Poema de versos octosílabos con rima asonante en los pares.',['romance']],['Nombre del caballo de don Quijote.',['rocinante']]]],
+['S','e',[['Parte de la oración que concuerda con el verbo.',['sujeto']],['Poema de catorce versos endecasílabos.',['soneto']]]],
+['T','e',[['Nombre de la gran autora mística: santa ___ de Jesús.',['teresa']],['Persona que no quiere gastar ni compartir; lo contrario de generoso.',['tacano']]]],
+['U','e',[['Fruta que se come en Nochevieja con cada campanada.',['uvas','uva']],['Centro de estudios superiores después del bachillerato.',['universidad']]]],
+['V','e',[['Clase de palabra que expresa acciones, estados o procesos.',['verbo']],['Cada una de las líneas de un poema.',['verso']]]],
+['X','c',[['Oración que expresa emoción, como «¡Qué frío!».',['exclamativa']],['Tipo de texto que explica un tema de forma objetiva.',['expositivo']]]],
+['Y','c',[['Pronunciar igual «ll» e «y», como en «pollo» y «poyo».',['yeismo']],['Gerundio del verbo «leer».',['leyendo']]]],
+['Z','c',[['Adverbio de duda que significa «tal vez».',['quizas','quiza']],['Persona terca que nunca cambia de opinión.',['cabezota']]]]
+];
+const K='rosco-ruleta-v1';
+const app=document.getElementById('app');
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const rnd=n=>Math.floor(Math.random()*n);
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[.,;:!¡¿?«»"]/g,'').replace(/\s+/g,' ').trim();
+let st={rBest:0,rGames:0,wBest:0,wGames:0,scope:'mes',rot:0};
+let tick=null;
+const stop=()=>{if(tick){clearInterval(tick);tick=null}};
+function save(){try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}}
+function load(d){
+  if(d&&'rBest' in d){st=d;return}
+  try{const x=JSON.parse(localStorage.getItem(K));if(x&&'rBest' in x)st=x}catch(e){}
+}
+function frame(stats){
+  stop();
+  app.innerHTML=`<header class="top"><h1>Rosco y ruleta</h1><div class="stats">${stats||''}<button class="ghost" id="home">Inicio</button></div></header><div class="wrap" id="w"></div>`;
+  document.getElementById('home').addEventListener('click',home);
+  return document.getElementById('w');
+}
+
+function miniRosco(){
+  const L='ABCDEFGHIJLMNOPQRSTUVXZ'.split('');
+  return `<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="58" fill="#e7f4f8"/>${L.map((l,i)=>{const a=i/L.length*2*Math.PI-Math.PI/2,x=100+80*Math.cos(a),y=100+80*Math.sin(a);const c=i<6?'#16a36b':i===6?'#ffd23f':i===9?'#e0483d':'#1a8fb0';return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="11" fill="${c}" stroke="#fff" stroke-width="2"/><text x="${x.toFixed(1)}" y="${(y+5).toFixed(1)}" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="13" fill="${i===6?'#0e2a33':'#fff'}">${l}</text>`}).join('')}<text x="100" y="96" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="20" fill="#0e2a33">Empieza</text><text x="100" y="118" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="20" fill="#0a6e8a">por la G</text></svg>`;
+}
+function miniWheel(){
+  const c=['#ff5a4e','#ff9f1c','#2ec4b6','#ffd23f','#6a5cff','#3a86ff','#ffffff','#0e2a33'];
+  return `<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92" fill="#03161d"/>${c.map((f,k)=>{const a1=(k*45-90)*Math.PI/180,a2=((k+1)*45-90)*Math.PI/180;return `<path d="M100 100L${(100+86*Math.cos(a1)).toFixed(1)} ${(100+86*Math.sin(a1)).toFixed(1)}A86 86 0 0 1 ${(100+86*Math.cos(a2)).toFixed(1)} ${(100+86*Math.sin(a2)).toFixed(1)}Z" fill="${f}" stroke="#03161d" stroke-width="2"/>`}).join('')}<circle cx="100" cy="100" r="18" fill="#ffd23f" stroke="#03161d" stroke-width="3"/><path d="M100 30L90 4h20z" fill="#fff" stroke="#03161d" stroke-width="2"/></svg>`;
+}
+
+function home(){
+  stop();
+  app.innerHTML=`<header class="top"><h1>Rosco y ruleta</h1></header><div class="wrap" id="w"></div>`;
+  const w=document.getElementById('w');
+  w.innerHTML=`<div class="intro"><h2>¿A qué juegas hoy?</h2><p>Dos juegos para practicar solo la Lengua de 3.º y el vocabulario en español. Intenta batir tus récords.</p></div>
+  <div class="games">
+    <button class="game" id="g1">${miniRosco()}<b>El rosco</b><span>Una palabra por cada letra del abecedario. Tienes 4 minutos. Si no la sabes, pasa y vuelve después.</span><em>Récord: ${st.rBest} de ${RO.length} · ${st.rGames} partidas</em></button>
+    <button class="game" id="g2">${miniWheel()}<b>La ruleta</b><span>10 tiradas. Cada casilla es un tipo de reto distinto. ¡La casilla ×2 vale el doble!</span><em>Récord: ${st.wBest} puntos · ${st.wGames} partidas</em></button>
+  </div>`;
+  document.getElementById('g1').addEventListener('click',rosco);
+  document.getElementById('g2').addEventListener('click',ruleta);
+}
+
+/* ================= ROSCO ================= */
+function rosco(){
+  const T=240,items=RO.map(([l,t,d])=>{const [def,ans]=d[rnd(d.length)];return {l,t,def,ans,s:0,given:''}});
+  let cur=0,t0=Date.now(),left=T,over=false;
+  const w=frame(`<div class="stat"><b id="tm">4:00</b><span>tiempo</span></div>`);
+  w.innerHTML=`<div class="rosco" id="ro">${items.map((it,i)=>{const a=i/items.length*2*Math.PI-Math.PI/2;return `<div class="l" id="l${i}" style="left:${50+44.5*Math.cos(a)}%;top:${50+44.5*Math.sin(a)}%">${it.l}</div>`}).join('')}
+    <div class="mid"><div><div class="ty" id="ty"></div><div class="df" id="df"></div></div></div></div>
+  <form class="rbar" id="fm"><input id="an" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escribe la palabra" aria-label="Tu respuesta"><button class="prim">Responder</button><button type="button" class="sec" id="ps">Pasar</button></form>
+  <p class="flash" id="fl"></p>
+  <div class="score"><span><i style="background:#16a36b"></i><span id="nok">0</span> aciertos</span><span><i style="background:#e0483d"></i><span id="nko">0</span> fallos</span><span><i style="background:#1a8fb0"></i><span id="npd">${items.length}</span> pendientes</span></div>`;
+  const an=document.getElementById('an'),fl=document.getElementById('fl');
+  const paint=()=>{
+    items.forEach((it,i)=>{const e=document.getElementById('l'+i);e.className='l'+(it.s===1?' ok':it.s===2?' ko':'')+(i===cur&&!over?' cur':'')});
+    document.getElementById('nok').textContent=items.filter(x=>x.s===1).length;
+    document.getElementById('nko').textContent=items.filter(x=>x.s===2).length;
+    document.getElementById('npd').textContent=items.filter(x=>x.s===0).length;
+  };
+  const show=()=>{const it=items[cur];document.getElementById('ty').textContent=(it.t==='e'?'Empieza por la ':'Contiene la ')+it.l;document.getElementById('df').textContent=it.def;an.value='';an.focus();paint()};
+  const nextOpen=()=>{for(let k=1;k<=items.length;k++){const j=(cur+k)%items.length;if(items[j].s===0)return j}return -1};
+  const end=()=>{
+    if(over)return;over=true;stop();
+    const ok=items.filter(x=>x.s===1).length;
+    st.rGames++;const rec=ok>st.rBest;if(rec)st.rBest=ok;save();
+    w.innerHTML=`<div class="panel"><h2 style="font-size:clamp(30px,5vw,44px)">${rec?'¡Nuevo récord!':'¡Rosco terminado!'}</h2>
+      <div class="res">${ok}<span style="font-size:.4em"> / ${items.length}</span></div>
+      <p style="font-weight:800">${ok===items.length?'¡Rosco completo! Increíble.':ok>=18?'¡Muy bien! Casi lo tienes.':'Cada partida aprenderás palabras nuevas.'} · Récord: ${st.rBest}</p>
+      <h3 style="font-size:22px;margin-top:10px">Las respuestas</h3>
+      <div class="tlist">${items.map(it=>`<div class="${it.s===1?'ok':'ko'}"><b>${it.l}</b><span><b>${display(it)}</b>${it.s===2&&it.given?` (escribiste «${escH(it.given)}»)`:''}${it.s===0?' (sin responder)':''} · ${it.def}</span></div>`).join('')}</div>
+      <div class="acts"><button class="prim" id="ag">Jugar otra vez</button><button class="sec" id="hm">Inicio</button></div></div>`;
+    document.getElementById('ag').addEventListener('click',rosco);document.getElementById('hm').addEventListener('click',home);
+  };
+  document.getElementById('fm').addEventListener('submit',e=>{
+    e.preventDefault();if(over)return;const v=an.value.trim();if(!v)return;
+    const it=items[cur],ok=it.ans.some(a=>norm(a)===norm(v));
+    it.s=ok?1:2;it.given=v;
+    fl.textContent=ok?'¡Correcto!':`No. Era «${display(it)}».`;fl.style.color=ok?'#b8ffd9':'#ffd0cc';
+    const n=nextOpen();if(n<0){end();return}cur=n;show();
+  });
+  document.getElementById('ps').addEventListener('click',()=>{if(over)return;fl.textContent='Pasas. Volverás a esta letra.';fl.style.color='#fff';const n=nextOpen();if(n>=0)cur=n;show()});
+  tick=setInterval(()=>{left=Math.max(0,T-(Date.now()-t0)/1000);const tm=document.getElementById('tm');if(tm)tm.textContent=Math.floor(left/60)+':'+String(Math.floor(left%60)).padStart(2,'0');if(left<=0)end()},250);
+  show();
+}
+const ACC={anafora:'anáfora',antonimo:'antónimo',conjuncion:'conjunción',endecasilabo:'endecasílabo',hiperbole:'hipérbole',hiperonimo:'hiperónimo',lazaro:'Lázaro',lexema:'lexema',metafora:'metáfora',nucleo:'núcleo',otono:'otoño',contrasena:'contraseña',oracion:'oración',octosilabo:'octosílabo',picaro:'pícaro',preposicion:'preposición',tacano:'tacaño',yeismo:'yeísmo',quizas:'quizás',cervantes:'Cervantes',dulcinea:'Dulcinea',garcilaso:'Garcilaso',melibea:'Melibea',quevedo:'Quevedo',quijote:'Quijote',nochebuena:'Nochebuena',rocinante:'Rocinante',teresa:'Teresa'};
+const display=it=>ACC[it.ans[0]]||it.ans[0];
+const escH=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ================= RULETA ================= */
+const SEC=[{y:'c',n:'Pregunta',c:'#ff5a4e'},{y:'s',n:'Clasifica',c:'#ff9f1c'},{y:'p',n:'Señala',c:'#2ec4b6'},{y:'x2',n:'×2',c:'#ffd23f',f:'#0e2a33'},{y:'m',n:'Relaciona',c:'#6a5cff'},{y:'r',n:'Ordena',c:'#3a86ff'},{y:'f',n:'Completa',c:'#ffffff',f:'#0e2a33'},{y:'v',n:'Vocabulario',c:'#0e2a33'}];
+let G=null;
+function ruleta(){G={spin:0,pts:0,used:[]};wheelView()}
+function wStats(){return `<div class="stat"><b>${G.pts}</b><span>puntos</span></div><div class="stat"><b>${Math.min(G.spin+1,10)}/10</b><span>tirada</span></div><div class="stat"><b>${st.wBest}</b><span>récord</span></div>`}
+function wheelSVG(){
+  const r=150,c=160,a=360/SEC.length;
+  const pt=(deg,rad)=>{const t=(deg-90)*Math.PI/180;return[(c+rad*Math.cos(t)).toFixed(2),(c+rad*Math.sin(t)).toFixed(2)]};
+  return `<svg viewBox="0 0 320 320" role="img" aria-label="Ruleta"><circle cx="160" cy="160" r="158" fill="#03161d"/>
+  ${SEC.map((s,k)=>{const[x1,y1]=pt(k*a,r),[x2,y2]=pt((k+1)*a,r);return `<path d="M160 160L${x1} ${y1}A${r} ${r} 0 0 1 ${x2} ${y2}Z" fill="${s.c}" stroke="#03161d" stroke-width="2"/><g transform="rotate(${k*a+a/2} 160 160)"><text x="160" y="58" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="${s.n.length<4?30:s.n.length>10?13:16}" fill="${s.f||'#fff'}">${s.n}</text></g>`}).join('')}
+  <circle cx="160" cy="160" r="150" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3"/>
+  <circle cx="160" cy="160" r="30" fill="#ffd23f" stroke="#03161d" stroke-width="4"/><circle cx="153" cy="153" r="8" fill="#fff" opacity=".6"/></svg>`;
+}
+function wheelView(){
+  const w=frame(wStats());
+  const mt=monthTopics();
+  w.innerHTML=`<div class="stage">
+    <div class="seg" role="group" aria-label="Temas"><button data-s="mes" class="${st.scope==='mes'?'on':''}">Tema de ${MES[new Date().getMonth()]}</button><button data-s="all" class="${st.scope==='all'?'on':''}">Todo el curso</button></div>
+    <p class="note" style="color:#d9f1f7;margin:0">${st.scope==='mes'?mt.map(k=>TOP[k]).join(' · '):'Preguntas de todos los temas de 3.º'}</p>
+    <div class="wheelbox"><div class="wheel" id="wh" style="transform:rotate(${st.rot}deg)">${wheelSVG()}</div>
+    <svg class="pin" viewBox="0 0 44 54" aria-hidden="true"><path d="M22 52L4 14a18 18 0 1 1 36 0z" fill="#fff" stroke="#03161d" stroke-width="3"/><circle cx="22" cy="17" r="7" fill="#0a6e8a"/></svg></div>
+    <button class="prim spin" id="go">Girar la ruleta</button></div>`;
+  w.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{st.scope=b.dataset.s;save();wheelView()}));
+  document.getElementById('go').addEventListener('click',spin);
+}
+function spin(){
+  document.getElementById('go').disabled=true;
+  const k=rnd(SEC.length),a=360/SEC.length,j=(Math.random()-.5)*a*.7;
+  const want=((360-(k*a+a/2+j))%360+360)%360;
+  st.rot=st.rot-((st.rot%360+360)%360)+360*6+want;save();
+  document.getElementById('wh').style.transform=`rotate(${st.rot}deg)`;
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  setTimeout(()=>{const s=SEC[k];if(s.y==='x2'){const ys=['c','s','p','m','r','f','v'];play(ys[rnd(ys.length)],2)}else play(s.y,1)},reduce?300:4400);
+}
+function pickQ(y){
+  if(y==='v'){const pool=V.map((v,i)=>'v'+i).filter(k=>!G.used.includes(k));const k=pool.length?pool[rnd(pool.length)]:'v'+rnd(V.length);G.used.push(k);return {...V[+k.slice(1)],tag:['Vocabulario','#0e2a33']}}
+  const tps=st.scope==='mes'?monthTopics():ALL;
+  let pool=Q.map((q,i)=>i).filter(i=>Q[i].y===y&&tps.includes(Q[i].tp));
+  if(!pool.length)pool=Q.map((q,i)=>i).filter(i=>Q[i].y===y);
+  let fresh=pool.filter(i=>!G.used.includes('q'+i));if(!fresh.length)fresh=pool;
+  const i=fresh[rnd(fresh.length)];G.used.push('q'+i);
+  return {...Q[i],tag:[TOP[Q[i].tp],TC[Q[i].tp]]};
+}
+let cur=null;
+function play(y,mult){
+  const q=pickQ(y);cur={q,mult,hint:false,done:false};
+  const w=frame(wStats()),sec=SEC.find(s=>s.y===y);
+  w.innerHTML=`<div class="panel">
+    <span class="tag" style="background:${sec.c==='#ffffff'?'#0e2a33':sec.c}">${sec.n}</span><span class="tag" style="background:${q.tag[1]}">${q.tag[0]}</span>${mult>1?'<span class="tag" style="background:#ffd23f;color:#0e2a33">×2</span>':''}<span class="tag" style="background:#0e2a33" id="pv">${100*mult} puntos</span>
+    <p class="qq">${q.q}</p><div id="body"></div>
+    <div class="hint" id="hn">${q.h||''}</div><div class="fb" id="fb"></div>
+    <div class="acts" id="ac">${q.h?'<button class="sec" id="hb">Pista (la mitad de puntos)</button>':''}</div></div>`;
+  const hb=document.getElementById('hb');
+  if(hb)hb.addEventListener('click',()=>{cur.hint=true;hb.remove();document.getElementById('hn').classList.add('show');document.getElementById('pv').textContent=(50*mult)+' puntos'});
+  ({c:tChoice,s:tSort,m:tSort,p:tSpan,r:tOrder,f:tFill})[q.y](q,document.getElementById('body'));
+}
+function grade(frac,extra){
+  if(cur.done)return;cur.done=true;
+  const p=Math.round(100*cur.mult*(cur.hint?.5:1)*frac/10)*10,full=frac>=.999;
+  G.pts+=p;
+  const fb=document.getElementById('fb');
+  fb.className='fb show '+(frac>=.5?'good':'bad');
+  fb.innerHTML=`<span class="h">${full?'¡Muy bien!':frac>=.5?'¡Casi!':'Esta vez no'} · +${p} puntos</span>${extra?extra+' ':''}${cur.q.w}`;
+  G.spin++;
+  const last=G.spin>=10;
+  document.getElementById('ac').innerHTML=`<button class="prim" id="nx">${last?'Ver el resultado':'Girar otra vez'}</button>`;
+  const nx=document.getElementById('nx');nx.addEventListener('click',()=>last?wEnd():wheelView());nx.focus();
+}
+function wEnd(){
+  st.wGames++;const rec=G.pts>st.wBest;if(rec)st.wBest=G.pts;save();
+  const w=frame('');
+  w.innerHTML=`<div class="panel"><h2 style="font-size:clamp(30px,5vw,44px)">${rec?'¡Nuevo récord!':'¡Partida terminada!'}</h2>
+    <div class="res">${G.pts}</div><p style="font-weight:800">puntos en 10 tiradas · récord: ${st.wBest}</p>
+    <div class="acts"><button class="prim" id="ag">Jugar otra vez</button><button class="sec" id="hm">Inicio</button></div></div>`;
+  document.getElementById('ag').addEventListener('click',ruleta);document.getElementById('hm').addEventListener('click',home);
+}
+
+function tChoice(q,el){
+  el.innerHTML=`<div class="opts">${shuf(q.o.map((_,k)=>k)).map(k=>`<button class="opt" data-k="${k}">${q.o[k]}</button>`).join('')}</div>`;
+  const bs=[...el.querySelectorAll('.opt')];
+  bs.forEach(b=>b.addEventListener('click',()=>{const k=+b.dataset.k;bs.forEach(x=>{x.disabled=true;if(+x.dataset.k===q.a)x.classList.add('ok')});if(k!==q.a)b.classList.add('ko');grade(k===q.a?1:0)}));
+}
+function tSort(q,el){
+  const items=shuf(q.i),pick=items.map(()=>-1),cs=q.y==='m'?shuf(q.c.map((_,k)=>k)):q.c.map((_,k)=>k);
+  el.innerHTML=`<div class="rows">${items.map((it,r)=>`<div class="row" data-r="${r}"><div>${it[0]}</div><div class="chips">${cs.map(k=>`<button class="chip" data-r="${r}" data-k="${k}">${q.c[k]}</button>`).join('')}</div></div>`).join('')}</div>
+  <div class="acts"><button class="prim" id="ck" disabled>Comprobar</button></div>`;
+  const ck=el.querySelector('#ck');
+  el.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{pick[+b.dataset.r]=+b.dataset.k;b.parentNode.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));ck.disabled=pick.includes(-1)}));
+  ck.addEventListener('click',()=>{let ok=0;
+    items.forEach((it,r)=>{const row=el.querySelector(`.row[data-r="${r}"]`),good=pick[r]===it[1];if(good)ok++;row.classList.add(good?'ok':'ko');
+      row.querySelectorAll('.chip').forEach(x=>{x.disabled=true;const k=+x.dataset.k;x.classList.remove('on');if(k===it[1])x.classList.add('ok');else if(k===pick[r])x.classList.add('ko')})});
+    ck.remove();grade(ok/items.length,`Has acertado ${ok} de ${items.length}.`)});
+}
+function tSpan(q,el){
+  const w=q.s.split(' ');let a=-1,b=-1;
+  el.innerHTML=`<div class="toks">${w.map((t,i)=>`<button class="tok" data-i="${i}">${t}</button>`).join('')}</div>
+  <p class="note">Toca la primera palabra y después la última. Si es una sola palabra, tócala una vez.</p>
+  <div class="acts"><button class="prim" id="ck" disabled>Comprobar</button></div>`;
+  const ts=[...el.querySelectorAll('.tok')],ck=el.querySelector('#ck');
+  const paint=()=>ts.forEach((t,i)=>t.classList.toggle('in',a>-1&&i>=Math.min(a,b)&&i<=Math.max(a,b)));
+  ts.forEach(t=>t.addEventListener('click',()=>{if(cur.done)return;const i=+t.dataset.i;if(a<0||b!==a){a=i;b=i}else b=i;paint();ck.disabled=false}));
+  ck.addEventListener('click',()=>{const lo=Math.min(a,b),hi=Math.max(a,b),ok=lo===q.a[0]&&hi===q.a[1];
+    ts.forEach((t,i)=>{t.disabled=true;t.classList.remove('in');if(i>=q.a[0]&&i<=q.a[1])t.classList.add('ok');else if(i>=lo&&i<=hi)t.classList.add('ko')});
+    ck.remove();grade(ok?1:0)});
+}
+function tOrder(q,el){
+  const pool=shuf(q.i.map((_,k)=>k));let seq=[];
+  el.innerHTML=`<div class="ord" id="od"></div><div class="pool" id="pl"></div><p class="note">Toca los elementos en orden. Toca uno de arriba para quitarlo.</p>
+  <div class="acts"><button class="prim" id="ck" disabled>Comprobar</button></div>`;
+  const od=el.querySelector('#od'),pl=el.querySelector('#pl'),ck=el.querySelector('#ck');
+  const draw=()=>{od.innerHTML=seq.map((k,j)=>`<button data-k="${k}"><i>${j+1}</i>${q.i[k]}</button>`).join('');
+    pl.innerHTML=pool.filter(k=>!seq.includes(k)).map(k=>`<button data-k="${k}">${q.i[k]}</button>`).join('');
+    od.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{if(cur.done)return;seq=seq.filter(k=>k!==+b.dataset.k);draw()}));
+    pl.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{seq.push(+b.dataset.k);draw()}));
+    ck.disabled=seq.length!==q.i.length};
+  draw();
+  ck.addEventListener('click',()=>{let ok=0;od.querySelectorAll('button').forEach((b,j)=>{b.disabled=true;const g=+b.dataset.k===j;if(g)ok++;b.classList.add(g?'ok':'ko')});
+    ck.remove();grade(ok/q.i.length,ok<q.i.length?`Orden correcto: ${q.i.join(' → ')}.`:'')});
+}
+function tFill(q,el){
+  el.innerHTML=`<form class="fill" id="ff"><input id="fa" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escribe tu respuesta"><button class="prim">Comprobar</button></form>`;
+  const f=el.querySelector('#ff'),inp=el.querySelector('#fa');inp.focus();
+  f.addEventListener('submit',e=>{e.preventDefault();if(!inp.value.trim()||cur.done)return;
+    const ok=q.a.some(a=>norm(a)===norm(inp.value));inp.disabled=true;f.querySelector('button').disabled=true;inp.classList.add(ok?'ok':'ko');grade(ok?1:0)});
+}
+
+function boot(d){load(d);home()}
+window.claude?.hot?.snapshot?.(()=>st);
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??null);
+}
+</script>
+</body>
+</html>
